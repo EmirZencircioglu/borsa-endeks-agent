@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Gizli anahtarlar ve yerel veritabanı
+.env
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log

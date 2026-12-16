@@ -1,0 +1,1042 @@
+# Borsa İstanbul (62 Endeks) + Dünya Önemli Endeksleri (32) + Küresel Makro Göstergeler (8)
+# Tüm semboller canlı veri uç noktalarında (İş Yatırım, TradingView Scanner, Yahoo Finance) doğrulanmıştır.
+#
+# Alanlar:
+#   code            : Benzersiz kısa kod (Telegram komutlarında kullanılır, ör. /endeks XU100)
+#   name            : Türkçe görünen ad
+#   market          : BIST | GLOBAL | MACRO
+#   group           : bist_ana | bist_sektor | bist_katilim | bist_ozel | bist_sehir |
+#                     global_us | global_eu | global_asia | global_em | macro
+#   currency        : Puan | USD | EUR | TRY | %
+#   core            : true ise 'core' alarm modunda anlık alarm üretir
+#   ticker_featured : true ise Telegram sabit Canlı Tablo'da (Live Ticker) gösterilir
+#   isyatirim_code  : İş Yatırım OneEndeks kodu (BIST birincil kaynağı - hacim/hafta/ay/yıl dahil)
+#   tv_symbol       : TradingView Scanner sembolü (Global birincil + BIST RSI/teknik zenginleştirme)
+#   yahoo_symbol    : Yahoo Finance v8 chart yedek sembolü (otomatik failover)
+#   enabled         : false yapılırsa takipten çıkarılır
+
+indices:
+  # ============================================================================
+  # 1. BORSA İSTANBUL — ANA ENDEKSLER
+  # ============================================================================
+  - code: XU100
+    name: BIST 100
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XU100
+    tv_symbol: BIST:XU100
+    yahoo_symbol: XU100.IS
+
+  - code: XU030
+    name: BIST 30
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XU030
+    tv_symbol: BIST:XU030
+    yahoo_symbol: XU030.IS
+
+  - code: XU050
+    name: BIST 50
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XU050
+    tv_symbol: BIST:XU050
+    yahoo_symbol: XU050.IS
+
+  - code: XUTUM
+    name: BIST Tüm
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XUTUM
+    tv_symbol: BIST:XUTUM
+    yahoo_symbol: XUTUM.IS
+
+  - code: XTUMY
+    name: BIST Tüm-100
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTUMY
+    tv_symbol: BIST:XTUMY
+    yahoo_symbol: XTUMY.IS
+
+  - code: XYUZO
+    name: BIST 100-30
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XYUZO
+    yahoo_symbol: XYUZO.IS
+
+  - code: X100S
+    name: BIST 100 Ağırlık Sınırlamalı
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: X100S
+
+  - code: X030S
+    name: BIST 30 Ağırlık Sınırlamalı
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: X030S
+
+  - code: X030EA
+    name: BIST 30 Eşit Ağırlıklı
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: X030EA
+
+  - code: XYLDZ
+    name: BIST Yıldız
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XYLDZ
+
+  - code: XBANA
+    name: BIST Ana
+    market: BIST
+    group: bist_ana
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XBANA
+
+  # ============================================================================
+  # 2. BORSA İSTANBUL — BANKACILIK VE TÜM SEKTÖR ENDEKSLERİ
+  # ============================================================================
+  - code: XBANK
+    name: BIST Banka
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XBANK
+    tv_symbol: BIST:XBANK
+    yahoo_symbol: XBANK.IS
+
+  - code: XLBNK
+    name: BIST Likit Banka
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XLBNK
+    tv_symbol: BIST:XLBNK
+
+  - code: X10XB
+    name: BIST Likit 10 Banka Dışı
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: X10XB
+    tv_symbol: BIST:X10XB
+
+  - code: XUSIN
+    name: BIST Sınai
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XUSIN
+    yahoo_symbol: XUSIN.IS
+
+  - code: XUMAL
+    name: BIST Mali
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XUMAL
+    yahoo_symbol: XUMAL.IS
+
+  - code: XUHIZ
+    name: BIST Hizmetler
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XUHIZ
+    yahoo_symbol: XUHIZ.IS
+
+  - code: XUTEK
+    name: BIST Teknoloji
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XUTEK
+    yahoo_symbol: XUTEK.IS
+
+  - code: XHOLD
+    name: BIST Holding ve Yatırım
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: true
+    isyatirim_code: XHOLD
+    yahoo_symbol: XHOLD.IS
+
+  - code: XULAS
+    name: BIST Ulaştırma
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XULAS
+    yahoo_symbol: XULAS.IS
+
+  - code: XELKT
+    name: BIST Elektrik
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XELKT
+    yahoo_symbol: XELKT.IS
+
+  - code: XILTM
+    name: BIST İletişim
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XILTM
+    yahoo_symbol: XILTM.IS
+
+  - code: XGIDA
+    name: BIST Gıda İçecek
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XGIDA
+    yahoo_symbol: XGIDA.IS
+
+  - code: XKMYA
+    name: BIST Kimya Petrol Plastik
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XKMYA
+    yahoo_symbol: XKMYA.IS
+
+  - code: XMANA
+    name: BIST Metal Ana
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XMANA
+    yahoo_symbol: XMANA.IS
+
+  - code: XMESY
+    name: BIST Metal Eşya Makina
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XMESY
+    yahoo_symbol: XMESY.IS
+
+  - code: XMADN
+    name: BIST Madencilik
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XMADN
+    yahoo_symbol: XMADN.IS
+
+  - code: XTAST
+    name: BIST Taş Toprak
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTAST
+    yahoo_symbol: XTAST.IS
+
+  - code: XTEKS
+    name: BIST Tekstil Deri
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTEKS
+    yahoo_symbol: XTEKS.IS
+
+  - code: XKAGT
+    name: BIST Orman Kağıt Basım
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XKAGT
+    yahoo_symbol: XKAGT.IS
+
+  - code: XTCRT
+    name: BIST Ticaret
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTCRT
+    yahoo_symbol: XTCRT.IS
+
+  - code: XTRZM
+    name: BIST Turizm
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTRZM
+    yahoo_symbol: XTRZM.IS
+
+  - code: XBLSM
+    name: BIST Bilişim
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XBLSM
+    yahoo_symbol: XBLSM.IS
+
+  - code: XGMYO
+    name: BIST Gayrimenkul Y.O.
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XGMYO
+    yahoo_symbol: XGMYO.IS
+
+  - code: XSGRT
+    name: BIST Sigorta
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSGRT
+    yahoo_symbol: XSGRT.IS
+
+  - code: XFINK
+    name: BIST Fin. Kir. Faktoring
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XFINK
+    yahoo_symbol: XFINK.IS
+
+  - code: XINSA
+    name: BIST İnşaat
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XINSA
+    yahoo_symbol: XINSA.IS
+
+  - code: XSPOR
+    name: BIST Spor
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSPOR
+    yahoo_symbol: XSPOR.IS
+
+  - code: XYORT
+    name: BIST Menkul Kıymet Y.O.
+    market: BIST
+    group: bist_sektor
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XYORT
+
+  # ============================================================================
+  # 3. BORSA İSTANBUL — KATILIM ENDEKSLERİ
+  # ============================================================================
+  - code: XK100
+    name: BIST Katılım 100
+    market: BIST
+    group: bist_katilim
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XK100
+    tv_symbol: BIST:XK100
+
+  - code: XK050
+    name: BIST Katılım 50
+    market: BIST
+    group: bist_katilim
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XK050
+
+  - code: XK030
+    name: BIST Katılım 30
+    market: BIST
+    group: bist_katilim
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XK030
+
+  - code: XKTUM
+    name: BIST Katılım Tüm
+    market: BIST
+    group: bist_katilim
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XKTUM
+    tv_symbol: BIST:XKTUM
+
+  - code: XKTMT
+    name: BIST Katılım Temettü
+    market: BIST
+    group: bist_katilim
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XKTMT
+
+  # ============================================================================
+  # 4. BORSA İSTANBUL — TEMATİK & ÖZEL ENDEKSLER
+  # ============================================================================
+  - code: XHARZ
+    name: BIST Halka Arz
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: true
+    ticker_featured: false
+    isyatirim_code: XHARZ
+
+  - code: XTM25
+    name: BIST Temettü 25
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTM25
+
+  - code: XTMTU
+    name: BIST Temettü
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XTMTU
+
+  - code: XUSRD
+    name: BIST Sürdürülebilirlik
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XUSRD
+    tv_symbol: BIST:XUSRD
+
+  - code: XKURY
+    name: BIST Kurumsal Yönetim
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XKURY
+
+  - code: XKOBI
+    name: BIST KOBİ Sanayi
+    market: BIST
+    group: bist_ozel
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XKOBI
+
+  # ============================================================================
+  # 5. BORSA İSTANBUL — ŞEHİR ENDEKSLERİ
+  # ============================================================================
+  - code: XSIST
+    name: BIST İstanbul
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSIST
+    tv_symbol: BIST:XSIST
+
+  - code: XSANK
+    name: BIST Ankara
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSANK
+
+  - code: XSIZM
+    name: BIST İzmir
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSIZM
+
+  - code: XSBUR
+    name: BIST Bursa
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSBUR
+
+  - code: XSKOC
+    name: BIST Kocaeli
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSKOC
+
+  - code: XSADA
+    name: BIST Adana
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSADA
+
+  - code: XSANT
+    name: BIST Antalya
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSANT
+
+  - code: XSKAY
+    name: BIST Kayseri
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSKAY
+
+  - code: XSKON
+    name: BIST Konya
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSKON
+
+  - code: XSDNZ
+    name: BIST Denizli
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSDNZ
+
+  - code: XSBAL
+    name: BIST Balıkesir
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSBAL
+
+  - code: XSTKR
+    name: BIST Tekirdağ
+    market: BIST
+    group: bist_sehir
+    currency: Puan
+    core: false
+    ticker_featured: false
+    isyatirim_code: XSTKR
+
+  # ============================================================================
+  # 6. DÜNYA ENDEKSLERİ — ABD (AMERİKA)
+  # ============================================================================
+  - code: SPX
+    name: S&P 500
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: SP:SPX
+    yahoo_symbol: "^GSPC"
+
+  - code: NDX
+    name: Nasdaq 100
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: NASDAQ:NDX
+    yahoo_symbol: "^NDX"
+
+  - code: DJI
+    name: Dow Jones 30
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: DJ:DJI
+    yahoo_symbol: "^DJI"
+
+  - code: IXIC
+    name: Nasdaq Bileşik
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: NASDAQ:IXIC
+    yahoo_symbol: "^IXIC"
+
+  - code: RUT
+    name: Russell 2000
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: TVC:RUT
+    yahoo_symbol: "^RUT"
+
+  - code: VIX
+    name: VIX Korku Endeksi
+    market: GLOBAL
+    group: global_us
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:VIX
+    yahoo_symbol: "^VIX"
+
+  # ============================================================================
+  # 7. DÜNYA ENDEKSLERİ — AVRUPA
+  # ============================================================================
+  - code: DAX
+    name: DAX 40 (Almanya)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: XETR:DAX
+    yahoo_symbol: "^GDAXI"
+
+  - code: FTSE
+    name: FTSE 100 (İngiltere)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:UKX
+    yahoo_symbol: "^FTSE"
+
+  - code: CAC40
+    name: CAC 40 (Fransa)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: true
+    ticker_featured: false
+    tv_symbol: EURONEXT:PX1
+    yahoo_symbol: "^FCHI"
+
+  - code: STOXX50
+    name: Euro Stoxx 50
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:SX5E
+    yahoo_symbol: "^STOXX50E"
+
+  - code: IBEX35
+    name: IBEX 35 (İspanya)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: BME:IBC
+    yahoo_symbol: "^IBEX"
+
+  - code: FTMIB
+    name: FTSE MIB (İtalya)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: TVC:FTMIB
+    yahoo_symbol: "FTSEMIB.MI"
+
+  - code: AEX
+    name: AEX (Hollanda)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: EURONEXT:AEX
+    yahoo_symbol: "^AEX"
+
+  - code: SMI
+    name: SMI (İsviçre)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: SIX:SMI
+    yahoo_symbol: "^SSMI"
+
+  - code: OMXS30
+    name: OMX Stockholm 30
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: OMXSTO:OMXS30
+    yahoo_symbol: "^OMX"
+
+  - code: WIG20
+    name: WIG 20 (Polonya)
+    market: GLOBAL
+    group: global_eu
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: GPW:WIG20
+
+  # ============================================================================
+  # 8. DÜNYA ENDEKSLERİ — ASYA-PASİFİK
+  # ============================================================================
+  - code: NI225
+    name: Nikkei 225 (Japonya)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:NI225
+    yahoo_symbol: "^N225"
+
+  - code: TOPIX
+    name: TOPIX (Japonya)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: TSE:TOPIX
+
+  - code: HSI
+    name: Hang Seng (Hong Kong)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: HSI:HSI
+    yahoo_symbol: "^HSI"
+
+  - code: SSEC
+    name: Şanghay Bileşik (Çin)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: true
+    ticker_featured: false
+    tv_symbol: SSE:000001
+    yahoo_symbol: "000001.SS"
+
+  - code: CSI300
+    name: CSI 300 (Çin)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: SSE:000300
+    yahoo_symbol: "000300.SS"
+
+  - code: KOSPI
+    name: KOSPI (Güney Kore)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: true
+    ticker_featured: false
+    tv_symbol: KRX:KOSPI
+    yahoo_symbol: "^KS11"
+
+  - code: NIFTY50
+    name: Nifty 50 (Hindistan)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: true
+    ticker_featured: false
+    tv_symbol: NSE:NIFTY
+    yahoo_symbol: "^NSEI"
+
+  - code: SENSEX
+    name: BSE Sensex (Hindistan)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: BSE:SENSEX
+    yahoo_symbol: "^BSESN"
+
+  - code: ASX200
+    name: S&P/ASX 200 (Avustralya)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    yahoo_symbol: "^AXJO"
+
+  - code: TAIEX
+    name: TAIEX (Tayvan)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    yahoo_symbol: "^TWII"
+
+  - code: IDX
+    name: IDX Bileşik (Endonezya)
+    market: GLOBAL
+    group: global_asia
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: IDX:COMPOSITE
+    yahoo_symbol: "^JKSE"
+
+  # ============================================================================
+  # 9. DÜNYA ENDEKSLERİ — AMERİKA / GELİŞEN PİYASALAR / MENA
+  # ============================================================================
+  - code: IBOV
+    name: Bovespa (Brezilya)
+    market: GLOBAL
+    group: global_em
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: BMFBOVESPA:IBOV
+    yahoo_symbol: "^BVSP"
+
+  - code: TSX
+    name: S&P/TSX (Kanada)
+    market: GLOBAL
+    group: global_em
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: TSX:TSX
+    yahoo_symbol: "^GSPTSE"
+
+  - code: IPC
+    name: BMV IPC (Meksika)
+    market: GLOBAL
+    group: global_em
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: BMV:ME
+    yahoo_symbol: "^MXX"
+
+  - code: TASI
+    name: Tadawul (S. Arabistan)
+    market: GLOBAL
+    group: global_em
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: TADAWUL:TASI
+    yahoo_symbol: "^TASI.SR"
+
+  - code: J200
+    name: JSE Top 40 (G. Afrika)
+    market: GLOBAL
+    group: global_em
+    currency: Puan
+    core: false
+    ticker_featured: false
+    tv_symbol: JSE:J200
+
+  # ============================================================================
+  # 10. KÜRESEL MAKRO & KUR GÖSTERGELERİ
+  # ============================================================================
+  - code: USDTRY
+    name: Dolar / TL
+    market: MACRO
+    group: macro
+    currency: TRY
+    core: true
+    ticker_featured: true
+    tv_symbol: FX:USDTRY
+    yahoo_symbol: "USDTRY=X"
+
+  - code: EURTRY
+    name: Euro / TL
+    market: MACRO
+    group: macro
+    currency: TRY
+    core: false
+    ticker_featured: true
+    tv_symbol: FX:EURTRY
+    yahoo_symbol: "EURTRY=X"
+
+  - code: DXY
+    name: DXY Dolar Endeksi
+    market: MACRO
+    group: macro
+    currency: Puan
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:DXY
+    yahoo_symbol: "DX-Y.NYB"
+
+  - code: US10Y
+    name: ABD 10Y Tahvil Faizi
+    market: MACRO
+    group: macro
+    currency: "%"
+    core: false
+    ticker_featured: false
+    tv_symbol: TVC:US10Y
+    yahoo_symbol: "^TNX"
+
+  - code: GOLD
+    name: Ons Altın
+    market: MACRO
+    group: macro
+    currency: USD
+    core: true
+    ticker_featured: true
+    tv_symbol: TVC:GOLD
+    yahoo_symbol: "GC=F"
+
+  - code: SILVER
+    name: Ons Gümüş
+    market: MACRO
+    group: macro
+    currency: USD
+    core: false
+    ticker_featured: false
+    tv_symbol: TVC:SILVER
+    yahoo_symbol: "SI=F"
+
+  - code: BRENT
+    name: Brent Petrol
+    market: MACRO
+    group: macro
+    currency: USD
+    core: true
+    ticker_featured: true
+    yahoo_symbol: "BZ=F"
+
+  - code: EURUSD
+    name: EUR / USD
+    market: MACRO
+    group: macro
+    currency: USD
+    core: false
+    ticker_featured: false
+    tv_symbol: FX:EURUSD
+    yahoo_symbol: "EURUSD=X"
