@@ -4,7 +4,10 @@ import asyncio
 import json
 import logging
 import os
-from typing import Callable
+from typing import Awaitable, Callable
+from urllib.parse import parse_qs, urlsplit
+
+from src.dashboard import DASHBOARD_HTML
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +28,16 @@ async def start_health_server(
     port: int,
     status_provider: Callable[[], dict[str, object]],
     *,
+    quotes_provider: Callable[[bool], Awaitable[dict[str, object]]] | None = None,
     host: str = "0.0.0.0",
 ) -> asyncio.AbstractServer:
     """
-    Render Free Tier Web Service sağlık kontrolü (/ ve /health) için
-    ek bağımlılık gerektirmeyen hafif asenkron HTTP sunucusu.
+    Render Web Service için hafif asenkron HTTP sunucusu:
+      - GET /            -> Canlı Borsa & Dünya Endeksleri Web Ekranı (Telegram Mini App)
+      - GET /health      -> JSON sağlık kontrolü (Render + UptimeRobot)
+      - GET /api/quotes  -> Canlı JSON endeks akışı (?live=1 ile hızlı yenileme destekli)
     """
+    dashboard_bytes = DASHBOARD_HTML.encode("utf-8")
 
     async def _handle_client(
         reader: asyncio.StreamReader,
@@ -43,7 +50,10 @@ async def start_health_server(
             request_line = raw_line.decode("utf-8", errors="replace").strip()
             parts = request_line.split(" ")
             method = parts[0].upper() if parts else "GET"
-            path = parts[1].split("?", 1)[0] if len(parts) > 1 else "/"
+            raw_target = parts[1] if len(parts) > 1 else "/"
+            parsed = urlsplit(raw_target)
+            path = parsed.path or "/"
+            query = parse_qs(parsed.query)
 
             # Kalan HTTP başlıklarını tüket
             while True:
@@ -51,8 +61,20 @@ async def start_health_server(
                 if not header_line or header_line in (b"\r\n", b"\n"):
                     break
 
-            if path in {"/", "/health", "/healthz"}:
+            content_type = "application/json; charset=utf-8"
+            extra_headers = "Cache-Control: no-store\r\n"
+
+            if path == "/":
+                status_line = "HTTP/1.1 200 OK"
+                content_type = "text/html; charset=utf-8"
+                body = dashboard_bytes
+            elif path in {"/health", "/healthz"}:
                 payload = status_provider()
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                status_line = "HTTP/1.1 200 OK"
+            elif path == "/api/quotes" and quotes_provider is not None:
+                want_live = query.get("live", ["0"])[0] in {"1", "true", "yes"}
+                payload = await quotes_provider(want_live)
                 body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
                 status_line = "HTTP/1.1 200 OK"
             else:
@@ -61,7 +83,8 @@ async def start_health_server(
 
             headers = (
                 f"{status_line}\r\n"
-                "Content-Type: application/json; charset=utf-8\r\n"
+                f"Content-Type: {content_type}\r\n"
+                f"{extra_headers}"
                 f"Content-Length: {len(body)}\r\n"
                 "Connection: close\r\n"
                 "\r\n"
@@ -80,5 +103,5 @@ async def start_health_server(
                 pass
 
     server = await asyncio.start_server(_handle_client, host=host, port=port)
-    logger.info("HTTP sağlık sunucusu başlatıldı: http://%s:%d/health", host, port)
+    logger.info("Web & sağlık sunucusu başlatıldı: http://%s:%d/ (health: /health)", host, port)
     return server

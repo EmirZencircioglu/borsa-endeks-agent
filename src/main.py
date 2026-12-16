@@ -197,8 +197,44 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
         await tg.set_my_commands()
 
     fetch_lock = asyncio.Lock()
+    fast_fetch_lock = asyncio.Lock()
+    featured_indices = [idx for idx in indices if idx.ticker_featured]
+    featured_codes = [idx.code for idx in featured_indices]
+    live_cache: dict[str, MarketQuote] = storage.get_latest_quotes()
+    last_fast_fetch_mono = 0.0
+
+    def _ticker_signature(quotes_map: dict[str, MarketQuote]) -> tuple[tuple[str, float, float | None], ...]:
+        sig: list[tuple[str, float, float | None]] = []
+        for code in featured_codes:
+            q = quotes_map.get(code)
+            if q is not None:
+                sig.append(
+                    (
+                        code,
+                        round(q.price, 4),
+                        round(q.change_pct, 2) if q.change_pct is not None else None,
+                    )
+                )
+        return tuple(sig)
+
+    async def refresh_featured_fast(*, min_age_seconds: float = 2.0) -> dict[str, MarketQuote]:
+        """Yalnızca Canlı Tablo'daki 23 öncü endeksi (~300 ms) hızla yeniler."""
+        nonlocal last_fast_fetch_mono
+        now_m = time.monotonic()
+        if (now_m - last_fast_fetch_mono) < min_age_seconds and live_cache:
+            return live_cache
+        async with fast_fetch_lock:
+            now_m2 = time.monotonic()
+            if (now_m2 - last_fast_fetch_mono) < min_age_seconds and live_cache:
+                return live_cache
+            report = await fetch_all_quotes(featured_indices)
+            if report.quotes:
+                live_cache.update(report.quotes)
+                last_fast_fetch_mono = time.monotonic()
+            return live_cache
 
     async def refresh_quotes() -> dict[str, MarketQuote]:
+        nonlocal last_fast_fetch_mono
         async with fetch_lock:
             report = await fetch_all_quotes(indices)
             now_str = datetime.now(ISTANBUL_TZ).strftime("%d.%m.%Y %H:%M:%S TSİ")
@@ -209,8 +245,62 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
             storage.set_state("last_poll_at", now_str)
             storage.set_state("last_fetch_stats", stats_str)
             if report.quotes:
+                live_cache.update(report.quotes)
+                last_fast_fetch_mono = time.monotonic()
                 storage.save_quotes(report.quotes)
-            return report.quotes
+            return dict(live_cache)
+
+    def _serialize_quotes_payload() -> dict[str, object]:
+        now_dt = datetime.now(ISTANBUL_TZ)
+        sess = get_session_status(now_dt)
+        ordered_rows: list[dict[str, object]] = []
+        for idx in indices:
+            q = live_cache.get(idx.code)
+            if q is None:
+                continue
+            ordered_rows.append(
+                {
+                    "code": q.code,
+                    "name": q.name,
+                    "market": q.market,
+                    "group": q.group,
+                    "currency": q.currency,
+                    "ticker_featured": idx.ticker_featured,
+                    "core": idx.core,
+                    "price": q.price,
+                    "prev_close": q.prev_close,
+                    "change_abs": q.change_abs,
+                    "change_pct": q.change_pct,
+                    "open_price": q.open_price,
+                    "high": q.high,
+                    "low": q.low,
+                    "volume_tl": q.volume_tl,
+                    "week_change_pct": q.week_change_pct,
+                    "month_change_pct": q.month_change_pct,
+                    "ytd_change_pct": q.ytd_change_pct,
+                    "year_high": q.year_high,
+                    "year_low": q.year_low,
+                    "rsi": q.rsi,
+                    "tech_signal_tr": q.tech_signal_tr,
+                    "source": q.source,
+                    "update_mode": q.update_mode,
+                    "updated_at": q.updated_at.isoformat() if q.updated_at else None,
+                }
+            )
+        return {
+            "server_time": now_dt.strftime("%d.%m.%Y %H:%M:%S TSİ"),
+            "session_badge": sess.badge_text(),
+            "count": len(ordered_rows),
+            "quotes": ordered_rows,
+        }
+
+    async def quotes_api_provider(want_live: bool) -> dict[str, object]:
+        if want_live:
+            try:
+                await refresh_featured_fast(min_age_seconds=2.0)
+            except Exception as exc:
+                logger.debug("Hızlı API yenilemesi başarısız: %s", exc)
+        return _serialize_quotes_payload()
 
     stop_event = asyncio.Event()
 
@@ -231,13 +321,17 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
                 "status": "ok",
                 "service": "borsa-endeks-takip-agent",
                 "tracked_indices": len(indices),
-                "cached_quotes": len(storage.get_latest_quotes()),
+                "cached_quotes": len(live_cache),
                 "last_poll_at": storage.get_state("last_poll_at"),
                 "alert_mode": storage.get_alert_mode(settings.alert_mode),
                 "paused": storage.is_paused(),
             }
 
-        health_server = await start_health_server(health_port, _health_status)
+        health_server = await start_health_server(
+            health_port,
+            _health_status,
+            quotes_provider=quotes_api_provider,
+        )
 
     cmd_task: asyncio.Task[None] | None = None
     if tg is not None and not once:
@@ -253,7 +347,61 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
             )
         )
 
-    last_ticker_update = 0.0
+    ticker_task: asyncio.Task[None] | None = None
+    last_ticker_sig: tuple[tuple[str, float, float | None], ...] = ()
+    last_ticker_edit_mono = 0.0
+
+    async def _fast_ticker_loop() -> None:
+        """
+        Telegram sabit Canlı Tablo mesajını her `live_ticker_update_seconds` (varsayılan 8 sn)
+        kontrol eder; yalnızca en az 1 fiyat değiştiğinde veya heartbeat süresi dolduğunda
+        editMessageText çağırarak Telegram 429 hız limitine takılmadan anlık güncelleme sağlar.
+        """
+        nonlocal last_ticker_sig, last_ticker_edit_mono
+        assert tg is not None
+        while not stop_event.is_set():
+            sess_now = get_session_status()
+            interval = (
+                settings.live_ticker_update_seconds
+                if sess_now.any_major_open
+                else max(30, settings.live_ticker_heartbeat_seconds)
+            )
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=interval)
+                break
+            except asyncio.TimeoutError:
+                pass
+
+            if not settings.live_ticker_enabled or not live_cache:
+                continue
+
+            try:
+                await refresh_featured_fast(min_age_seconds=max(3.0, interval - 1.5))
+                cur_sig = _ticker_signature(live_cache)
+                now_m = time.monotonic()
+                changed = cur_sig != last_ticker_sig
+                heartbeat_due = (now_m - last_ticker_edit_mono) >= settings.live_ticker_heartbeat_seconds
+                if changed or heartbeat_due:
+                    await upsert_live_ticker(
+                        tg,
+                        settings.telegram_chat_id,
+                        storage,
+                        live_cache,
+                        indices,
+                        default_alert_mode=settings.alert_mode,
+                        web_app_url=settings.public_base_url,
+                        force_new=False,
+                    )
+                    last_ticker_sig = cur_sig
+                    last_ticker_edit_mono = now_m
+            except asyncio.CancelledError:
+                break
+            except Exception as exc:
+                logger.warning("Hızlı Canlı Tablo döngüsü hatası: %s", exc)
+
+    if tg is not None and settings.live_ticker_enabled and not once:
+        ticker_task = asyncio.create_task(_fast_ticker_loop())
+
     last_prune = 0.0
 
     try:
@@ -274,6 +422,8 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
 
                 current_quotes = report.quotes
                 if current_quotes:
+                    live_cache.update(current_quotes)
+                    last_fast_fetch_mono = time.monotonic()
                     # 1. Alarmları değerlendir (yeni veriyi history'ye kaydetmeden önce önceki pencereyle kıyasla)
                     events = []
                     if not storage.is_paused():
@@ -308,16 +458,13 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
                 elif tg is not None:
                     await tg.send_message(settings.telegram_chat_id, html_alert)
 
-            # 3. Canlı Sabit Tablo (Live Ticker) güncellemesi
+            # 3. Canlı Sabit Tablo (Live Ticker) — ilk açılışta hemen gönder/sabitle, sonrasında hızlı döngü yönetir
             now_mono = time.monotonic()
-            if (
-                settings.live_ticker_enabled
-                and current_quotes
-                and (now_mono - last_ticker_update >= settings.live_ticker_update_seconds or last_ticker_update == 0.0)
-            ):
+            if settings.live_ticker_enabled and current_quotes:
+                cur_sig = _ticker_signature(live_cache)
                 if dry_run:
                     ticker_html = format_live_ticker_html(
-                        current_quotes,
+                        live_cache,
                         indices,
                         alert_mode=storage.get_alert_mode(settings.alert_mode),
                         paused=storage.is_paused(),
@@ -327,17 +474,23 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
                     print("\n" + "=" * 68)
                     print(_strip_html(ticker_html))
                     print("=" * 68)
-                elif tg is not None:
+                elif tg is not None and (
+                    last_ticker_edit_mono == 0.0
+                    or cur_sig != last_ticker_sig
+                    or (now_mono - last_ticker_edit_mono) >= settings.live_ticker_heartbeat_seconds
+                ):
                     await upsert_live_ticker(
                         tg,
                         settings.telegram_chat_id,
                         storage,
-                        current_quotes,
+                        live_cache,
                         indices,
                         default_alert_mode=settings.alert_mode,
+                        web_app_url=settings.public_base_url,
                         force_new=False,
                     )
-                last_ticker_update = now_mono
+                    last_ticker_sig = cur_sig
+                    last_ticker_edit_mono = now_mono
 
             # 4. Zamanlanmış seans özet bültenleri (10:05, 13:30, 18:15, 23:15 TSİ)
             if current_quotes and not storage.is_paused():
@@ -382,12 +535,13 @@ async def run_agent(settings: Settings, indices: list[IndexDefinition], *, dry_r
         if health_server is not None:
             health_server.close()
             await health_server.wait_closed()
-        if cmd_task is not None:
-            cmd_task.cancel()
-            try:
-                await cmd_task
-            except asyncio.CancelledError:
-                pass
+        for task in (ticker_task, cmd_task):
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
 
     return 0
 

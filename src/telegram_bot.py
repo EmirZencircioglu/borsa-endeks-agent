@@ -90,9 +90,12 @@ CODE_ALIASES: dict[str, str] = {
 }
 
 
-def live_ticker_keyboard() -> dict[str, Any]:
-    return {
-        "inline_keyboard": [
+def live_ticker_keyboard(web_app_url: str = "") -> dict[str, Any]:
+    rows: list[list[dict[str, Any]]] = []
+    if web_app_url.startswith("https://"):
+        rows.append([{"text": "📱 Canlı Ekranı Aç (2 sn Anlık)", "web_app": {"url": web_app_url}}])
+    rows.extend(
+        [
             [
                 {"text": "🔄 Şimdi Yenile", "callback_data": "ticker_refresh"},
                 {"text": "🔥 Enler", "callback_data": "show_movers"},
@@ -109,12 +112,16 @@ def live_ticker_keyboard() -> dict[str, Any]:
                 {"text": "⚙️ Mod", "callback_data": "show_modes"},
             ],
         ]
-    }
+    )
+    return {"inline_keyboard": rows}
 
 
-def main_menu_keyboard() -> dict[str, Any]:
-    return {
-        "inline_keyboard": [
+def main_menu_keyboard(web_app_url: str = "") -> dict[str, Any]:
+    rows: list[list[dict[str, Any]]] = []
+    if web_app_url.startswith("https://"):
+        rows.append([{"text": "📱 Canlı Borsa Ekranı (2 sn Anlık)", "web_app": {"url": web_app_url}}])
+    rows.extend(
+        [
             [
                 {"text": "📊 Canlı Tablo (Sabit)", "callback_data": "open_live_ticker"},
                 {"text": "🧠 AI Piyasa Özeti", "callback_data": "show_summary"},
@@ -140,7 +147,8 @@ def main_menu_keyboard() -> dict[str, Any]:
                 {"text": "ℹ️ Sistem Durumu", "callback_data": "show_status"},
             ],
         ]
-    }
+    )
+    return {"inline_keyboard": rows}
 
 
 def alert_mode_keyboard(current_mode: str) -> dict[str, Any]:
@@ -352,6 +360,7 @@ async def upsert_live_ticker(
     indices: list[IndexDefinition],
     *,
     default_alert_mode: str,
+    web_app_url: str = "",
     force_new: bool = False,
 ) -> int | None:
     """Sabitlenmiş Canlı Tablo mesajını günceller; yoksa yeni gönderip sabitler."""
@@ -363,13 +372,14 @@ async def upsert_live_ticker(
         alert_mode=storage.get_alert_mode(default_alert_mode),
         paused=storage.is_paused(),
     )
+    keyboard = live_ticker_keyboard(web_app_url)
     existing_id = None if force_new else storage.get_live_ticker_message_id()
     if existing_id is not None:
         ok = await tg.edit_message_text(
             chat_id,
             existing_id,
             html_text,
-            reply_markup=live_ticker_keyboard(),
+            reply_markup=keyboard,
         )
         if ok:
             return existing_id
@@ -378,7 +388,7 @@ async def upsert_live_ticker(
         chat_id,
         html_text,
         disable_notification=True,
-        reply_markup=live_ticker_keyboard(),
+        reply_markup=keyboard,
     )
     if new_id is not None:
         storage.set_live_ticker_message_id(new_id)
@@ -535,7 +545,7 @@ async def poll_commands_loop(
             f"• <b>Yapay Zeka (Gemini):</b> {html.escape(ai_status)}\n"
             f"• <b>Seans Özet Saatleri:</b> {', '.join(settings.summary_times) or 'Kapalı'} TSİ"
         )
-        await tg.send_message(chat_id, text, reply_markup=main_menu_keyboard())
+        await tg.send_message(chat_id, text, reply_markup=main_menu_keyboard(settings.public_base_url))
 
     async def _send_summary(chat_id: str) -> None:
         await tg.send_chat_action(chat_id, "typing")
@@ -556,6 +566,7 @@ async def poll_commands_loop(
                 quotes,
                 indices,
                 default_alert_mode=settings.alert_mode,
+                web_app_url=settings.public_base_url,
                 force_new=False,
             )
         elif action == "open_live_ticker":
@@ -567,6 +578,7 @@ async def poll_commands_loop(
                 quotes,
                 indices,
                 default_alert_mode=settings.alert_mode,
+                web_app_url=settings.public_base_url,
                 force_new=True,
             )
         elif action == "show_bist":
@@ -687,7 +699,7 @@ async def poll_commands_loop(
                             f"<b>📈 Borsa &amp; Dünya Endeks Ajanı</b>\n"
                             f"Sohbet ID: <code>{chat_id}</code> · {len(indices)} endeks takipte.\n\n"
                             "Aşağıdaki butonlardan hızlıca canlı tablo ve raporlara ulaşabilirsiniz:",
-                            reply_markup=main_menu_keyboard(),
+                            reply_markup=main_menu_keyboard(settings.public_base_url),
                         )
                     elif cmd in {"/yardim", "/help"}:
                         await tg.send_message(chat_id, _help_html())

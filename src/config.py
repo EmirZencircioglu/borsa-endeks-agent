@@ -68,6 +68,8 @@ class Settings:
     off_hours_poll_seconds: int
     live_ticker_enabled: bool
     live_ticker_update_seconds: int
+    live_ticker_heartbeat_seconds: int
+    public_base_url: str
     alert_mode: str  # all | core | critical | silent
     spike_threshold_pct: float
     spike_window_minutes: int
@@ -119,6 +121,12 @@ def load_settings(env_path: Path | None = None) -> Settings:
     raw_fallbacks = os.getenv("GEMINI_FALLBACK_MODELS", default_fallbacks)
     fallback_models = tuple(p.strip() for p in raw_fallbacks.split(",") if p.strip())
 
+    public_base_url = (
+        os.getenv("PUBLIC_BASE_URL")
+        or os.getenv("RENDER_EXTERNAL_URL")
+        or ""
+    ).strip().rstrip("/")
+
     return Settings(
         telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID", "").strip(),
@@ -131,8 +139,12 @@ def load_settings(env_path: Path | None = None) -> Settings:
         off_hours_poll_seconds=_parse_int(os.getenv("OFF_HOURS_POLL_SECONDS"), 300, minimum=60),
         live_ticker_enabled=_parse_bool(os.getenv("LIVE_TICKER_ENABLED"), True),
         live_ticker_update_seconds=_parse_int(
-            os.getenv("LIVE_TICKER_UPDATE_SECONDS"), 60, minimum=30
+            os.getenv("LIVE_TICKER_UPDATE_SECONDS"), 8, minimum=5
         ),
+        live_ticker_heartbeat_seconds=_parse_int(
+            os.getenv("LIVE_TICKER_HEARTBEAT_SECONDS"), 60, minimum=15
+        ),
+        public_base_url=public_base_url,
         alert_mode=alert_mode,
         spike_threshold_pct=_parse_float(os.getenv("SPIKE_THRESHOLD_PCT"), 1.0, minimum=0.1),
         spike_window_minutes=_parse_int(os.getenv("SPIKE_WINDOW_MINUTES"), 15, minimum=1),

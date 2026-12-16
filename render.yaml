@@ -25,6 +25,8 @@ services:
       - key: LIVE_TICKER_ENABLED
         value: "true"
       - key: LIVE_TICKER_UPDATE_SECONDS
+        value: "8"
+      - key: LIVE_TICKER_HEARTBEAT_SECONDS
         value: "60"
       - key: SPIKE_THRESHOLD_PCT
         value: "1.0"
